@@ -1,0 +1,28 @@
+name: k6 Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:      # ปุ่ม Run workflow ในแท็บ Actions เลือกได้ว่าจะรันไฟล์ไหน
+    inputs:
+      test:
+        description: Test to run
+        type: choice
+        default: smoke
+        options: [smoke, load, stress, spike, api-load, page-load]
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: grafana/setup-k6-action@v1
+
+      - name: Run k6 test
+        run: k6 run --summary-mode=full "tests/$TEST.js"
+        env:
+          TEST: ${{ inputs.test || 'smoke' }}   # push กับ PR รันแค่ smoke
